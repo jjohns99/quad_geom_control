@@ -1,0 +1,32 @@
+<launch>
+
+  <!-- Rosflight -->
+    <node name="rosflight_io" pkg="rosflight" type="rosflight_io" output="screen">
+    <!--<param name="udp" value="true"/>-->
+    <param name="port" value="/dev/ttyUSB0"/>
+  </node>
+
+  <!-- Geometric Controller -->
+  <rosparam command="load" file="$(find geom_ctrl)/params/mocap_f450.yaml"/>
+  <node name="geom_control" pkg="geom_ctrl" type="geom_ctrl" output="screen">
+    <remap from="estimate" to="/odom"/>
+  </node>
+
+  <!-- Trajectory Generator -->
+  <node name="traj_gen" pkg="geom_ctrl" type="trajectory_generator_node.py" output="screen">
+    <remap from="estimate" to="/odom"/>
+  </node>
+
+  <!--Estimator-->
+  <node name="estimator" pkg="roscopter" type="ekf_node" output="screen">
+    <param name="param_filename" value="$(find roscopter)/params/multirotor.yaml"/>
+    <param name="param_namespace" value="estimator"/>
+    <param name="use_mocap" value="true"/>
+    <param name="use_baro" value="false"/>
+    <param name="use_gnss" value="false"/>
+    <param name="use_zero_vel" value="false"/>
+    <remap from="imu" to="/imu/data"/>
+    <remap from="pose" to="/adult_groot_ned"/>
+  </node>
+
+</launch>
